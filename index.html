@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoFlux Pro — Live Cryptocurrency Dashboard</title>
+  <meta name="description" content="Live cryptocurrency prices, portfolio tracker, and price alerts. Track Bitcoin, Ethereum, and 20+ coins in real time.">
+  <meta property="og:title" content="CryptoFlux Pro — Live Crypto Dashboard">
+  <meta property="og:description" content="Real-time crypto prices, portfolio tracker, and alerts for Bitcoin, Ethereum, and more.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/theme.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- ═══════════════════════════════════════════════════════
+       GOOGLE ADSENSE — Insert your publisher ID below.
+       Replace ca-pub-XXXXXXXXXX with your AdSense pub ID.
+       Uncomment after approval.
+  ═══════════════════════════════════════════════════════ -->
+  <!--
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXX"
+       crossorigin="anonymous"></script>
+  -->
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       AD SLOT 1: LEADERBOARD (728x90 desktop / 320x50 mobile)
+       Above-the-fold, highest CPM placement.
+       Replace ad-placeholder with <ins> block after AdSense approval.
+  ═══════════════════════════════════════════════════════ -->
+  <div class="ad-slot ad-leaderboard" id="ad-top">
+    <!--
+    <ins class="adsbygoogle"
+         style="display:inline-block;width:728px;height:90px"
+         data-ad-client="ca-pub-XXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+    <div class="ad-placeholder ad-placeholder-leaderboard">Advertisement</div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-brand">
+      <img src="assets/img/favicon.svg" alt="CryptoFlux Pro" class="brand-logo">
+      <span class="brand-name">Crypto<span class="brand-accent">Flux</span> Pro</span>
+    </div>
+
+    <nav class="tab-nav" role="tablist" aria-label="Main navigation">
+      <button class="tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">Dashboard</button>
+      <button class="tab-btn" data-tab="markets" role="tab" aria-selected="false">Markets</button>
+      <button class="tab-btn" data-tab="portfolio" role="tab" aria-selected="false">Portfolio</button>
+      <button class="tab-btn" data-tab="alerts" role="tab" aria-selected="false">Alerts</button>
+      <button class="tab-btn" data-tab="news" role="tab" aria-selected="false">News</button>
+    </nav>
+
+    <div class="header-controls">
+      <select id="currency-switcher" aria-label="Display currency">
+        <option value="usd">USD $</option>
+        <option value="eur">EUR €</option>
+        <option value="gbp">GBP £</option>
+        <option value="jpy">JPY ¥</option>
+        <option value="aud">AUD A$</option>
+      </select>
+      <div id="api-status-badge" class="api-badge api-connecting" title="API connection status">●&nbsp;Connecting</div>
+      <button id="theme-toggle" class="theme-btn" aria-label="Toggle dark/light mode">☀️</button>
+    </div>
+  </header>
+
+  <!-- STICKY TICKER BAR -->
+  <div class="ticker-bar" aria-label="Live cryptocurrency prices" role="marquee">
+    <div class="ticker-track" id="ticker-track">
+      <!-- Populated by ticker.js -->
+      <span class="ticker-loading">Loading live prices…</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-layout">
+
+    <!-- ─── PRIMARY CONTENT COLUMN ─── -->
+    <div class="content-col">
+
+      <!-- ══════════ TAB: DASHBOARD ══════════ -->
+      <section id="tab-dashboard" class="tab-panel active" role="tabpanel">
+
+        <!-- Market Overview Bar -->
+        <div class="market-overview card" id="market-overview">
+          <div class="overview-stat">
+            <span class="stat-label">Market Cap</span>
+            <span class="stat-value" id="stat-mcap"><span class="skeleton-line"></span></span>
+          </div>
+          <div class="overview-stat">
+            <span class="stat-label">24h Volume</span>
+            <span class="stat-value" id="stat-volume"><span class="skeleton-line"></span></span>
+          </div>
+          <div class="overview-stat">
+            <span class="stat-label">BTC Dominance</span>
+            <span class="stat-value" id="stat-btc-dom"><span class="skeleton-line"></span></span>
+          </div>
+          <div class="overview-stat">
+            <span class="stat-label">Active Coins</span>
+            <span class="stat-value" id="stat-coins"><span class="skeleton-line"></span></span>
+          </div>
+          <div class="overview-stat">
+            <span class="stat-label">Market Trend</span>
+            <span class="stat-value" id="stat-trend"><span class="skeleton-line"></span></span>
+          </div>
+        </div>
+
+        <!-- Coin Grid Controls -->
+        <div class="grid-controls">
+          <span class="grid-label">Top 20 — Sort by:</span>
+          <button class="sort-btn active" data-sort="market_cap">Market Cap</button>
+          <button class="sort-btn" data-sort="price">Price</button>
+          <button class="sort-btn" data-sort="change">24h Change</button>
+        </div>
+
+        <!-- Coin Grid -->
+        <div class="coin-grid" id="coin-grid" role="list" aria-label="Top 20 cryptocurrencies">
+          <!-- 20 skeleton tiles while loading -->
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+          <div class="coin-tile skeleton" role="listitem"></div>
+        </div>
+
+        <!-- ══ AD SLOT 2: MEDIUM RECTANGLE (300x250) ══
+             After coin grid, before charts — high engagement zone.
+        -->
+        <div class="ad-slot ad-rectangle ad-center" id="ad-mid">
+          <!--
+          <ins class="adsbygoogle"
+               style="display:block;width:300px;height:250px"
+               data-ad-client="ca-pub-XXXXXXXXXX"
+               data-ad-slot="XXXXXXXXXX"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+          -->
+          <div class="ad-placeholder ad-placeholder-rect">Advertisement</div>
+        </div>
+
+        <!-- Interactive Price Chart -->
+        <div class="chart-section card">
+          <div class="chart-header">
+            <h2 class="chart-title">Price Chart</h2>
+            <div class="chart-controls-row">
+              <div class="coin-selector" id="chart-coin-selector">
+                <!-- Coin buttons injected by charts.js -->
+              </div>
+              <div class="period-selector">
+                <button class="period-btn active" data-period="1">24h</button>
+                <button class="period-btn" data-period="7">7d</button>
+                <button class="period-btn" data-period="30">30d</button>
+                <button class="period-btn" data-period="365">1y</button>
+              </div>
+              <div class="chart-type-selector">
+                <button class="type-btn active" data-type="line">Line</button>
+                <button class="type-btn" data-type="bar">Bar</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="main-price-chart"></canvas>
+          </div>
+          <div class="chart-loading" id="chart-loading">Loading chart…</div>
+        </div>
+
+      </section>
+
+      <!-- ══════════ TAB: MARKETS ══════════ -->
+      <section id="tab-markets" class="tab-panel" role="tabpanel" hidden>
+        <div class="section-header">
+          <h2>Global Market Indices</h2>
+          <span class="closing-badge">Closing prices — updated daily</span>
+        </div>
+        <div class="markets-grid" id="markets-grid">
+          <!-- Injected by app.js static data -->
+        </div>
+        <p class="markets-note">Stock market data shows the most recent closing prices. Real-time stock data requires a paid data provider.</p>
+      </section>
+
+      <!-- ══════════ TAB: PORTFOLIO ══════════ -->
+      <section id="tab-portfolio" class="tab-panel" role="tabpanel" hidden>
+        <div class="portfolio-header">
+          <div class="portfolio-totals">
+            <div class="portfolio-total-label">Total Value</div>
+            <div class="portfolio-total-value" id="portfolio-total-value">$0.00</div>
+            <div class="portfolio-total-pl" id="portfolio-total-pl">P&amp;L: $0.00 (+0.00%)</div>
+          </div>
+          <button class="btn-primary" id="add-holding-btn">+ Add Holding</button>
+        </div>
+
+        <div class="portfolio-form card" id="portfolio-form" hidden>
+          <h3 class="form-title">Add Holding</h3>
+          <div class="form-row">
+            <label for="holding-coin">Coin</label>
+            <select id="holding-coin">
+              <option value="">Select a coin…</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="holding-amount">Amount</label>
+            <input type="number" id="holding-amount" placeholder="e.g. 0.5" min="0" step="any">
+          </div>
+          <div class="form-row">
+            <label for="holding-buy-price">Buy Price (USD)</label>
+            <input type="number" id="holding-buy-price" placeholder="e.g. 42000" min="0" step="any">
+          </div>
+          <div class="form-row">
+            <label for="holding-date">Buy Date (optional)</label>
+            <input type="date" id="holding-date">
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="save-holding-btn">Save Holding</button>
+            <button class="btn-secondary" id="cancel-holding-btn">Cancel</button>
+          </div>
+          <p class="form-error" id="holding-error" hidden></p>
+        </div>
+
+        <div class="portfolio-empty" id="portfolio-empty">
+          <div class="empty-icon">📊</div>
+          <p>No holdings yet. Add your first holding to start tracking.</p>
+        </div>
+
+        <div class="table-wrap" id="portfolio-table-wrap" hidden>
+          <table class="portfolio-table">
+            <thead>
+              <tr>
+                <th>Coin</th>
+                <th>Amount</th>
+                <th>Buy Price</th>
+                <th>Current Price</th>
+                <th>Value</th>
+                <th>P&amp;L</th>
+                <th>P&amp;L %</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="portfolio-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══════════ TAB: ALERTS ══════════ -->
+      <section id="tab-alerts" class="tab-panel" role="tabpanel" hidden>
+        <div class="alerts-header">
+          <div id="notif-permission-banner" class="permission-banner" hidden>
+            <span>🔔 Enable browser notifications to receive price alerts</span>
+            <button class="btn-primary btn-sm" id="enable-notif-btn">Enable Notifications</button>
+          </div>
+          <button class="btn-primary" id="add-alert-btn">+ New Alert</button>
+        </div>
+
+        <div class="alert-form card" id="alert-form" hidden>
+          <h3 class="form-title">Set Price Alert</h3>
+          <div class="form-row">
+            <label for="alert-coin">Coin</label>
+            <select id="alert-coin">
+              <option value="">Select a coin…</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="alert-condition">Condition</label>
+            <select id="alert-condition">
+              <option value="above">Price rises above</option>
+              <option value="below">Price falls below</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="alert-price">Target Price (USD)</label>
+            <input type="number" id="alert-price" placeholder="e.g. 100000" min="0" step="any">
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="save-alert-btn">Set Alert</button>
+            <button class="btn-secondary" id="cancel-alert-btn">Cancel</button>
+          </div>
+          <p class="form-error" id="alert-error" hidden></p>
+        </div>
+
+        <div class="alerts-empty" id="alerts-empty">
+          <div class="empty-icon">🔔</div>
+          <p>No active alerts. Set a price target to get notified.</p>
+        </div>
+
+        <div class="alerts-list" id="alerts-list"></div>
+      </section>
+
+      <!-- ══════════ TAB: NEWS ══════════ -->
+      <section id="tab-news" class="tab-panel" role="tabpanel" hidden>
+        <div class="news-filter">
+          <button class="news-cat-btn active" data-cat="all">All</button>
+          <button class="news-cat-btn" data-cat="crypto">Crypto</button>
+          <button class="news-cat-btn" data-cat="finance">Finance</button>
+          <button class="news-cat-btn" data-cat="world">World</button>
+        </div>
+
+        <!-- ══ AD SLOT 4: NEWS IN-FEED (300x250) ══
+             Appears after first 3 news articles.
+        -->
+        <div class="ad-slot ad-rectangle ad-center ad-news" id="ad-news">
+          <!--
+          <ins class="adsbygoogle"
+               style="display:block;width:300px;height:250px"
+               data-ad-client="ca-pub-XXXXXXXXXX"
+               data-ad-slot="XXXXXXXXXX"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+          -->
+          <div class="ad-placeholder ad-placeholder-rect">Advertisement</div>
+        </div>
+
+        <div class="news-grid" id="news-grid">
+          <div class="news-loading">Loading news feeds…</div>
+        </div>
+      </section>
+
+    </div><!-- /content-col -->
+
+    <!-- ─── SIDEBAR COLUMN ─── -->
+    <aside class="sidebar-col">
+
+      <!-- ══ AD SLOT 3: SIDEBAR (300x250 sticky) ══
+           Visible throughout entire scroll session.
+           Highest total impressions per visit.
+      -->
+      <div class="ad-slot ad-sidebar" id="ad-sidebar">
+        <!--
+        <ins class="adsbygoogle"
+             style="display:block;width:300px;height:250px"
+             data-ad-client="ca-pub-XXXXXXXXXX"
+             data-ad-slot="XXXXXXXXXX"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <div class="ad-placeholder ad-placeholder-rect">Advertisement</div>
+      </div>
+
+      <!-- Sidebar Portfolio Widget -->
+      <div class="card sidebar-widget" id="sidebar-portfolio-widget">
+        <h3 class="widget-title">💼 My Portfolio</h3>
+        <div id="sidebar-portfolio-summary" class="widget-body">
+          <p class="widget-empty">No holdings yet — <a href="#" class="tab-link" data-tab="portfolio">add one</a></p>
+        </div>
+      </div>
+
+      <!-- Sidebar Active Alerts Widget -->
+      <div class="card sidebar-widget">
+        <h3 class="widget-title">🔔 Active Alerts</h3>
+        <div id="sidebar-alerts-summary" class="widget-body">
+          <p class="widget-empty">No active alerts — <a href="#" class="tab-link" data-tab="alerts">set one</a></p>
+        </div>
+      </div>
+
+      <!-- Sidebar Market Indices -->
+      <div class="card sidebar-widget">
+        <h3 class="widget-title">📈 Market Indices</h3>
+        <div id="sidebar-market-indices" class="widget-body">
+          <!-- Injected by app.js -->
+        </div>
+        <p class="widget-note">Closing prices</p>
+      </div>
+
+      <!-- Last Updated -->
+      <div class="last-updated-bar">
+        <span id="last-updated-text">Updating…</span>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">Crypto<span class="brand-accent">Flux</span> Pro</div>
+      <div class="footer-data">Data: <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>, <a href="https://coincap.io" target="_blank" rel="noopener">CoinCap</a>, <a href="https://binance.com" target="_blank" rel="noopener">Binance</a></div>
+      <div class="footer-disclaimer">For informational purposes only. Not financial advice.</div>
+    </div>
+  </footer>
+
+  <!-- JS modules — load order matters -->
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/portfolio.js"></script>
+  <script src="assets/js/alerts.js"></script>
+  <script src="assets/js/news.js"></script>
+  <script src="assets/js/ticker.js"></script>
+  <script src="assets/js/app.js"></script>
+
+</body>
+</html>
